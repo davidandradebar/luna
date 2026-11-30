@@ -18,6 +18,7 @@ from flask import (
 )
 
 from app.demo.export import build_workbook
+from app.demo.management import change, employer_burden, months, payroll
 from app.demo.requests import pending_absences, pending_keys, swap_requests
 from app.demo.state import get_state, reset_state
 from app.demo.whatsapp import reply, suggestions_for
@@ -603,6 +604,174 @@ def export(index: int):
         as_attachment=True,
         download_name=f"cuadro_{state.proposals[index].strategy.key}.xlsx",
         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+
+
+# Perfil de gerencia: (clave, etiqueta, formato, menor es mejor; None si no es bueno ni malo)
+MANAGEMENT_GROUPS = [
+    (
+        "Costos",
+        [
+            ("total", "Costo total de nómina, con aportes", "mm", True),
+            ("earned", "Total devengado", "mm", True),
+            ("surcharges", "Recargos nocturnos y festivos", "mm", True),
+            ("overtime_cost", "Pago de horas extra", "mm", True),
+            ("per_hour", "Costo por hora de atención", "money", True),
+        ],
+    ),
+    (
+        "Productividad",
+        [
+            ("hours_per_person", "Horas por persona", "num", None),
+            ("overtime_hours", "Horas extra", "num", True),
+            ("build_hours", "Tiempo para armar el cuadro", "time", True),
+        ],
+    ),
+    (
+        "Producción",
+        [
+            ("coverage", "Turnos cubiertos", "pct", False),
+            ("covered", "Turnos atendidos", "num", False),
+            ("hours", "Horas de atención en el mes", "num", None),
+        ],
+    ),
+    (
+        "Control",
+        [
+            ("alerts", "Alertas legales en el cuadro", "num", True),
+            ("preferences", "Preferencias cumplidas", "pct", False),
+            ("nights_spread", "Diferencia de noches entre auxiliares", "num", True),
+        ],
+    ),
+]
+
+
+@bp.app_template_filter("mm")
+def millions(value: float) -> str:
+    return _fmt("mm", value)
+
+
+def _fmt(kind: str, value: float) -> str:
+    if kind == "mm":
+        return "$" + f"{value / 1e6:,.1f}".replace(",", "X").replace(".", ",").replace("X", ".") + " M"
+    if kind == "money":
+        return cop(value)
+    if kind == "pct":
+        return f"{round(value * 100)}%"
+    if kind == "time":
+        return f"{max(1, round(value * 3600))} s" if value < 1 else f"{round(value)} h"
+    return f"{round(value):,}".replace(",", ".")
+
+
+def _cost_chart(data: list[dict]) -> dict:
+    """Barras apiladas del costo variable (recargos y horas extra) por mes."""
+    width, height, left, bottom, top = 560, 240, 56, 28, 26
+    peak = max(m["variable"] for m in data)
+    step = 5e6
+    ceiling = step * math.ceil(peak / step)
+    plot = height - bottom - top
+    scale = plot / ceiling
+    slot = (width - left) / len(data)
+    bar = min(64, slot * 0.5)
+    bars = []
+    for i, m in enumerate(data):
+        x = left + slot * i + (slot - bar) / 2
+        base_h = m["surcharges"] * scale
+        extra_h = m["overtime_cost"] * scale
+        y0 = height - bottom
+        bars.append(
+            {
+                "x": round(x, 1),
+                "w": round(bar, 1),
+                "cx": round(x + bar / 2, 1),
+                "base": _bar_path(x, y0 - base_h, bar, base_h, top_round=extra_h < 1),
+                "extra": _bar_path(x, y0 - base_h - extra_h, bar, max(0, extra_h - 2), True)
+                if extra_h >= 3
+                else None,
+                "label_y": round(y0 - base_h - extra_h - 8, 1),
+                "month": m,
+            }
+        )
+    ticks = [
+        {"y": round(height - bottom - v * scale, 1), "label": _fmt("mm", v).replace(",0", "")}
+        for v in [step * k for k in range(int(ceiling / step) + 1)]
+    ]
+    return {"width": width, "height": height, "left": left, "bars": bars, "ticks": ticks, "slot": slot}
+
+
+def _bar_path(x: float, y: float, w: float, h: float, top_round: bool) -> str:
+    r = min(4, h / 2, w / 2) if top_round else 0
+    return (
+        f"M{x:.1f} {y + h:.1f} V{y + r:.1f} Q{x:.1f} {y:.1f} {x + r:.1f} {y:.1f} "
+        f"H{x + w - r:.1f} Q{x + w:.1f} {y:.1f} {x + w:.1f} {y + r:.1f} V{y + h:.1f} Z"
+    )
+
+
+@bp.get("/gerencia")
+def management():
+    if (r := _require_proposals()) is not None:
+        return r
+    index = _version_index()
+    data = months(get_state(), index)
+    current, previous = data[-1], data[-2]
+    groups = []
+    for title, metrics in MANAGEMENT_GROUPS:
+        rows = []
+        for key, label, kind, lower in metrics:
+            delta = change(current[key], previous[key], lower) if lower is not None else None
+            rows.append(
+                {
+                    "label": label,
+                    "values": [_fmt(kind, m[key]) for m in data],
+                    "now": _fmt(kind, current[key]),
+                    "before": _fmt(kind, previous[key]),
+                    "delta": delta,
+                    "kind": kind,
+                }
+            )
+        groups.append({"title": title, "rows": rows})
+    headline = {
+        "total": change(current["total"], previous["total"]),
+        "variable": change(current["variable"], previous["variable"]),
+        "per_hour": change(current["per_hour"], previous["per_hour"]),
+        "coverage": change(current["coverage"], previous["coverage"], lower_is_better=False),
+    }
+    return render_template(
+        "demo/management.html",
+        months=data,
+        current=current,
+        previous=previous,
+        groups=groups,
+        headline=headline,
+        chart=_cost_chart(data),
+        fmt=_fmt,
+        index=index,
+    )
+
+
+@bp.get("/nomina")
+def payroll_view():
+    if (r := _require_proposals()) is not None:
+        return r
+    state = get_state()
+    index = _version_index()
+    rows = payroll(state, index)
+    roles = [(role, ROLE_SHORT.get(role, role)) for role in dict.fromkeys(r.role for r in rows)]
+    return render_template(
+        "demo/payroll.html",
+        rows=rows,
+        roles=roles,
+        burden=employer_burden(state),
+        index=index,
+        totals={
+            "salary": sum(r.salary for r in rows),
+            "surcharges": sum(r.surcharges for r in rows),
+            "overtime": sum(r.overtime_cost for r in rows),
+            "earned": sum(r.earned for r in rows),
+            "contributions": sum(r.contributions for r in rows),
+            "total": sum(r.total for r in rows),
+            "hours": sum(r.hours for r in rows),
+        },
     )
 
 

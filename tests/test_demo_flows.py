@@ -129,3 +129,23 @@ def test_impossible_rule_keeps_versions_and_names_the_rule(client):
     assert state.proposals == versions
     assert "Máximo de días seguidos trabajando" in response.get_data(as_text=True)
     state.clinic.policy["max_consecutive_work_days"] = 6
+
+
+def test_management_and_payroll_pages_render(client):
+    for url in ("/gerencia", "/nomina"):
+        html = client.get(url).get_data(as_text=True)
+        assert "Perfil de gerencia" in html and "Gerencia" in html
+
+
+def test_payroll_adds_up_and_compares_with_last_month(client):
+    from app.demo.management import change, months, payroll
+
+    state = get_state()
+    rows = payroll(state, 0)
+    assert len(rows) == len(state.problem.employees)
+    assert all(r.total > r.earned >= r.salary for r in rows)
+    data = months(state, 0)
+    assert [m.get("luna", False) for m in data] == [False, False, False, True]
+    assert data[-1]["earned"] == sum(r.earned for r in rows)
+    assert change(90, 100)["good"] is True and change(110, 100)["good"] is False
+    assert change(0.9, 1.0, lower_is_better=False)["good"] is False

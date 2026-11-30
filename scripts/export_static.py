@@ -67,7 +67,7 @@ def main(out: Path) -> None:
     client.post("/generar")
     problem = state.problem
 
-    pages = ["/", "/clinica", "/equipo", "/generar", "/comparar"]
+    pages = ["/", "/clinica", "/equipo", "/generar", "/comparar", "/gerencia", "/nomina"]
     pages += [f"/?v={i}" for i in range(1, len(state.proposals))]
     services = ["todos"] + [s["id"] for s in state.clinic.raw["services"]]
     pages += [f"/cuadro/{i}?servicio={s}" for i in range(len(state.proposals)) for s in services]

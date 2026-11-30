@@ -8,6 +8,11 @@
   ('demo.clinic', 'Reglas', 'M4 7h9 M17 7h3 M15 5v4 M4 17h3 M11 17h9 M9 15v4'),
   ('demo.generate', 'Cómo decide LUNA', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7 M12 17h.01'),
 ] %}
+{% set nav_management = [
+  ('demo.management', 'Tablero de gerencia', 'M4 20V10 M10 20V4 M16 20v-7 M22 20H2'),
+  ('demo.payroll_view', 'Nómina', 'M3 6h18v12H3z M3 10h18 M7 15h4'),
+] %}
+{% set management = request.endpoint in ('demo.management', 'demo.payroll_view') %}
 <!doctype html>
 <html lang="es">
 <head>
@@ -25,14 +30,19 @@
 <div class="app">
   <aside class="sidebar">
     <a class="brand" href="{{ url_for('demo.home') }}">LUNA<span>Cuadro de turnos</span></a>
+    <div class="profile-switch" role="group" aria-label="Perfil">
+      <a href="{{ url_for('demo.home') }}" class="{{ '' if management else 'active' }}">Coordinación</a>
+      <a href="{{ url_for('demo.management') if state.proposals else url_for('demo.home') }}" class="{{ 'active' if management }}">Gerencia</a>
+    </div>
     <nav class="nav">
-      {% for endpoint, label, icon in nav %}
+      {% for endpoint, label, icon in (nav_management if management else nav) %}
         {% if endpoint == 'demo.roster' %}{% set href = url_for('demo.roster', index=state.selected if state.selected is not none else 0) if state.proposals else url_for('demo.home') %}{% else %}{% set href = url_for(endpoint) %}{% endif %}
         <a href="{{ href }}" class="{{ 'active' if request.endpoint == endpoint or (endpoint == 'demo.home' and request.endpoint == 'demo.published') }}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icon }}"/></svg>{{ label }}</a>
       {% endfor %}
     </nav>
     <div class="sidebar-foot">
-      <div class="user"><span class="avatar">CE</span><div><b>Coordinación</b><small>Enfermería · Sede principal</small></div></div>
+      {% if management %}<div class="user"><span class="avatar">GE</span><div><b>Gerencia</b><small>Dirección administrativa</small></div></div>
+      {% else %}<div class="user"><span class="avatar">CE</span><div><b>Coordinación</b><small>Enfermería · Sede principal</small></div></div>{% endif %}
       <div class="by"><img class="joint-logo" src="{{ url_for('static', filename='img/logo_joint_oscuro.png') }}" alt="Joint Solutions"><span class="tagline">Soluciones Efectivas</span></div>
     </div>
   </aside>

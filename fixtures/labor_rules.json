@@ -11,6 +11,8 @@
     {"key": "sunday_holiday_surcharge", "regime": "private", "value": 1.00, "unit": "ratio", "valid_from": "2027-07-01", "valid_to": null, "source": "Ley 2466 de 2025", "verification_status": "por_verificar"},
     {"key": "max_daily_hours", "regime": "public_dual", "value": 12, "unit": "hours", "valid_from": "1996-01-01", "valid_to": null, "source": "Ley 269 de 1996", "verification_status": "por_verificar"},
     {"key": "max_weekly_hours", "regime": "public_dual", "value": 66, "unit": "hours", "valid_from": "1996-01-01", "valid_to": null, "source": "Ley 269 de 1996", "verification_status": "por_verificar"},
-    {"key": "max_consecutive_nights", "regime": "private", "value": 3, "unit": "count", "valid_from": "2026-01-01", "valid_to": null, "source": "Política interna del tenant (ejemplo)", "verification_status": "por_verificar", "tenant_id": "tenant_demo"}
+    {"key": "max_consecutive_nights", "regime": "private", "value": 3, "unit": "count", "valid_from": "2026-01-01", "valid_to": null, "source": "Política interna del tenant (ejemplo)", "verification_status": "por_verificar", "tenant_id": "tenant_demo"},
+    {"key": "employer_burden", "regime": "private", "value": 0.52, "unit": "ratio", "valid_from": "2025-01-01", "valid_to": null, "source": "Estimado: salud, pensión, ARL, caja, ICBF, SENA, cesantías, intereses, prima y vacaciones", "verification_status": "por_verificar"},
+    {"key": "overtime_surcharge", "regime": "private", "value": 0.25, "unit": "ratio", "valid_from": "2025-01-01", "valid_to": null, "source": "CST, hora extra diurna", "verification_status": "por_verificar"}
   ]
 }

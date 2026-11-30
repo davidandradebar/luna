@@ -1,0 +1,8 @@
+{
+  "_nota": "Meses anteriores FICTICIOS para la demo del tablero de gerencia: cuadro armado a mano, antes de LUNA.",
+  "months": [
+    {"key": "2026-09", "label": "Septiembre", "short": "Sep", "salaries": 98600000, "surcharges": 14900000, "overtime_hours": 168, "overtime_cost": 3400000, "hours": 3540, "slots": 494, "covered": 474, "absences": 9, "swaps": 21, "preferences": 0.61, "alerts": 7, "build_hours": 14, "nights_spread": 7},
+    {"key": "2026-10", "label": "Octubre", "short": "Oct", "salaries": 98600000, "surcharges": 15600000, "overtime_hours": 214, "overtime_cost": 4300000, "hours": 3710, "slots": 508, "covered": 483, "absences": 11, "swaps": 26, "preferences": 0.58, "alerts": 9, "build_hours": 16, "nights_spread": 8},
+    {"key": "2026-11", "label": "Noviembre", "short": "Nov", "salaries": 98600000, "surcharges": 15200000, "overtime_hours": 236, "overtime_cost": 4800000, "hours": 3650, "slots": 494, "covered": 465, "absences": 14, "swaps": 31, "preferences": 0.55, "alerts": 12, "build_hours": 18, "nights_spread": 9}
+  ]
+}
