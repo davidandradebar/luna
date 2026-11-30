@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}LUNA · Nómina{% endblock %}
+{% block content %}
+<div class="title-row">
+  <div>
+    <p class="eyebrow">Perfil de gerencia</p>
+    <h1>Nómina de {{ clinic.raw.period.label|lower }}</h1>
+  </div>
+  <div class="actions">
+    {% if not static_export %}<a class="btn" href="{{ url_for('demo.export', index=index) }}">Descargar para nómina (Excel)</a>{% endif %}
+  </div>
+</div>
+<p class="lead">Cuánto cuesta cada persona este mes. Las horas, los recargos y las horas extra salen directo del cuadro {{ 'publicado' if state.selected == index else 'en borrador' }}, sin pasarlos a mano.</p>
+
+<div class="kpis-row">
+  <div class="kpi"><span class="kpi-label">Total devengado</span><span class="kpi-value" data-total="earned">{{ totals.earned|mm }}</span><span class="kpi-note">Salarios, recargos y horas extra</span></div>
+  <div class="kpi"><span class="kpi-label">Aportes y prestaciones</span><span class="kpi-value" data-total="contributions">{{ totals.contributions|mm }}</span><span class="kpi-note">Estimado: {{ (burden * 100)|round|int }}% sobre lo devengado</span></div>
+  <div class="kpi"><span class="kpi-label">Costo total para la clínica</span><span class="kpi-value" data-total="total">{{ totals.total|mm }}</span><span class="kpi-note"><span data-total="people">{{ rows|length }}</span> personas</span></div>
+  <div class="kpi"><span class="kpi-label">Costo promedio por persona</span><span class="kpi-value" data-total="average">{{ (totals.total / rows|length)|mm }}</span><span class="kpi-note">{{ (totals.overtime > 0) and ('Incluye ' ~ (totals.overtime|cop) ~ ' de horas extra') or 'Sin horas extra este mes' }}</span></div>
+</div>
+
+<section class="card">
+  <div class="title-row">
+    <h2 class="card-title">Costo por empleado</h2>
+    <div class="tabs" id="role-filter" role="group" aria-label="Filtrar por cargo">
+      <button type="button" class="active" data-role="">Todos</button>
+      {% for role, label in roles %}<button type="button" data-role="{{ role }}">{{ label }}</button>{% endfor %}
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="table compact payroll-table" id="payroll">
+      <thead>
+        <tr>
+          <th><button type="button" class="sort" data-key="name">Persona</button></th>
+          <th class="right"><button type="button" class="sort" data-key="hours">Horas</button></th>
+          <th class="right"><button type="button" class="sort" data-key="salary">Salario básico</button></th>
+          <th class="right"><button type="button" class="sort" data-key="surcharges">Recargos</button></th>
+          <th class="right"><button type="button" class="sort" data-key="overtime">Horas extra</button></th>
+          <th class="right"><button type="button" class="sort" data-key="earned">Devengado</button></th>
+          <th class="right"><button type="button" class="sort" data-key="contributions">Aportes y prestaciones</button></th>
+          <th class="right"><button type="button" class="sort" data-key="total">Costo total</button></th>
+          <th class="right"><button type="button" class="sort" data-key="perhour">Por hora</button></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr data-role="{{ r.role }}" data-name="{{ r.name }}" data-hours="{{ r.hours }}" data-salary="{{ r.salary }}"
+            data-surcharges="{{ r.surcharges|round|int }}" data-overtime="{{ r.overtime_cost|round|int }}" data-earned="{{ r.earned|round|int }}"
+            data-contributions="{{ r.contributions|round|int }}" data-total="{{ r.total|round|int }}" data-perhour="{{ r.per_hour|round|int }}">
+          <td class="who"><b>{{ r.name }}</b><small class="muted block">{{ clinic.role_label(r.role) }}</small></td>
+          <td class="right num" title="{{ r.night_hours }} horas nocturnas, {{ r.holiday_hours }} dominicales o festivas">{{ r.hours }}</td>
+          <td class="right num">{{ r.salary|cop }}</td>
+          <td class="right num">{{ r.surcharges|cop }}</td>
+          <td class="right num">{% if r.overtime_hours %}{{ r.overtime_cost|cop }}<small class="muted block">{{ r.overtime_hours }} h</small>{% else %}<span class="muted">—</span>{% endif %}</td>
+          <td class="right num">{{ r.earned|cop }}</td>
+          <td class="right num">{{ r.contributions|cop }}</td>
+          <td class="right num"><b>{{ r.total|cop }}</b></td>
+          <td class="right num">{{ r.per_hour|cop }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th>Total</th>
+          <th class="right num" data-sum="hours">{{ totals.hours }}</th>
+          <th class="right num" data-sum="salary">{{ totals.salary|cop }}</th>
+          <th class="right num" data-sum="surcharges">{{ totals.surcharges|cop }}</th>
+          <th class="right num" data-sum="overtime">{{ totals.overtime|cop }}</th>
+          <th class="right num" data-sum="earned">{{ totals.earned|cop }}</th>
+          <th class="right num" data-sum="contributions">{{ totals.contributions|cop }}</th>
+          <th class="right num" data-sum="total">{{ totals.total|cop }}</th>
+          <th class="right num" data-sum="perhour">{{ (totals.total / totals.hours)|cop }}</th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <p class="muted small">Aportes y prestaciones estimados en {{ (burden * 100)|round|int }}%: salud, pensión, riesgos laborales, caja de compensación, ICBF, SENA, cesantías con intereses, prima y vacaciones. Es un valor de referencia por verificar con el área de nómina de la clínica. Horas extra: lo que pase de la jornada máxima semanal en el mes.</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  (() => {
+    const table = document.getElementById('payroll'), body = table.tBodies[0];
+    const rows = [...body.rows];
+    const money = (n) => '$' + Math.round(n).toLocaleString('es-CO').replace(/,/g, '.');
+    const mm = (n) => '$' + (n / 1e6).toFixed(1).replace('.', ',') + ' M';
+    let role = '', sortKey = null, asc = true;
+    const visible = () => rows.filter((r) => !role || r.dataset.role === role);
+    const totals = () => {
+      const list = visible(), sum = (k) => list.reduce((a, r) => a + Number(r.dataset[k]), 0);
+      table.querySelectorAll('[data-sum]').forEach((c) => {
+        const k = c.dataset.sum;
+        c.textContent = k === 'hours' ? sum('hours') : k === 'perhour' ? money(sum('total') / (sum('hours') || 1)) : money(sum(k));
+      });
+      const set = (k, v) => { const el = document.querySelector(`.kpi [data-total="${k}"]`); if (el) el.textContent = v; };
+      set('earned', mm(sum('earned'))); set('contributions', mm(sum('contributions'))); set('total', mm(sum('total')));
+      set('people', list.length); set('average', mm(sum('total') / (list.length || 1)));
+    };
+    document.querySelectorAll('#role-filter button').forEach((b) => b.addEventListener('click', () => {
+      role = b.dataset.role;
+      document.querySelectorAll('#role-filter button').forEach((x) => x.classList.toggle('active', x === b));
+      rows.forEach((r) => { r.hidden = role && r.dataset.role !== role; });
+      totals();
+    }));
+    table.querySelectorAll('.sort').forEach((b) => b.addEventListener('click', () => {
+      const key = b.dataset.key;
+      asc = sortKey === key ? !asc : key === 'name';
+      sortKey = key;
+      const value = (r) => key === 'name' ? r.dataset.name : Number(r.dataset[key]);
+      rows.sort((a, c) => (value(a) > value(c) ? 1 : value(a) < value(c) ? -1 : 0) * (asc ? 1 : -1));
+      rows.forEach((r) => body.appendChild(r));
+      table.querySelectorAll('th[aria-sort]').forEach((x) => x.removeAttribute('aria-sort'));
+      b.closest('th').setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+    }));
+  })();
+</script>
+{% endblock %}

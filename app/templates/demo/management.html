@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}LUNA · Tablero de gerencia{% endblock %}
+{% macro trend(d, suffix='frente a ' ~ previous.label|lower) %}
+  {% if d and d.pct is not none %}
+    {% if d.arrow == '=' %}<span class="trend">= igual que {{ previous.label|lower }}</span>
+    {% else %}<span class="trend {{ 'up-good' if d.good else 'up-bad' }}"><b aria-hidden="true">{{ d.arrow }}</b> {{ (d.pct|abs * 100)|round(1)|string|replace('.', ',') }}% {{ 'menos' if d.pct < 0 else 'más' }} {{ suffix }}</span>{% endif %}
+  {% endif %}
+{% endmacro %}
+{% block content %}
+<div class="title-row">
+  <div>
+    <p class="eyebrow">Perfil de gerencia</p>
+    <h1>Tablero de gerencia</h1>
+  </div>
+  <div class="actions"><a class="btn" href="{{ url_for('demo.payroll_view', v=index) }}">Ver nómina por empleado</a></div>
+</div>
+<p class="lead">{{ current.label }} con LUNA frente a los tres meses anteriores, cuando el cuadro se armaba a mano.</p>
+
+<div class="luna-says mgmt-says">
+  <p class="luna-line">
+    {% set t = headline.total %}
+    En {{ current.label|lower }} la nómina {{ 'baja' if t.pct < 0 else 'sube' }} {{ (t.pct|abs * 100)|round(1)|string|replace('.', ',') }}% frente a {{ previous.label|lower }}
+    ({{ fmt('mm', (previous.total - current.total)|abs) }}{{ ' menos' if t.pct < 0 else ' más' }}).
+    {% if current.overtime_hours == 0 %}No hay horas extra porque nadie pasa de la jornada máxima,{% else %}Quedan {{ current.overtime_hours }} horas extra,{% endif %}
+    los recargos se reparten mejor y {{ 'todos los turnos quedan cubiertos' if current.coverage >= 1 else 'la cobertura llega al ' ~ (current.coverage * 100)|round|int ~ '%' }}.
+  </p>
+</div>
+
+<div class="kpis-row">
+  <div class="kpi"><span class="kpi-label">Costo total de nómina</span><span class="kpi-value">{{ fmt('mm', current.total) }}</span>{{ trend(headline.total) }}<span class="kpi-note">Incluye aportes y prestaciones</span></div>
+  <div class="kpi"><span class="kpi-label">Recargos y horas extra</span><span class="kpi-value">{{ fmt('mm', current.variable) }}</span>{{ trend(headline.variable) }}<span class="kpi-note">Lo que cambia según cómo se arma el cuadro</span></div>
+  <div class="kpi"><span class="kpi-label">Costo por hora de atención</span><span class="kpi-value">{{ fmt('money', current.per_hour) }}</span>{{ trend(headline.per_hour) }}<span class="kpi-note">{{ fmt('num', current.hours) }} horas en el mes</span></div>
+  <div class="kpi"><span class="kpi-label">Turnos cubiertos</span><span class="kpi-value">{{ fmt('pct', current.coverage) }}</span>{{ trend(headline.coverage) }}<span class="kpi-note">{{ current.covered }} de {{ current.slots }} turnos requeridos</span></div>
+</div>
+
+<div class="mgmt-grid">
+  <section class="card chart-card">
+    <h2 class="card-title">Costo variable por mes</h2>
+    <p class="muted small">Recargos nocturnos, dominicales y festivos más horas extra. El salario básico no cambia mes a mes.</p>
+    <div class="legend chart-legend">
+      <span><i class="sw sw-1"></i>Recargos</span>
+      <span><i class="sw sw-2"></i>Horas extra</span>
+    </div>
+    <div class="chart" id="cost-chart">
+      <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="Costo variable por mes: {% for b in chart.bars %}{{ b.month.label }} {{ fmt('mm', b.month.variable) }}{{ ', ' if not loop.last }}{% endfor %}">
+        {% for t in chart.ticks %}
+          <line class="grid-line" x1="{{ chart.left }}" x2="{{ chart.width }}" y1="{{ t.y }}" y2="{{ t.y }}"/>
+          <text class="axis-label" x="{{ chart.left - 8 }}" y="{{ t.y + 4 }}" text-anchor="end">{{ t.label }}</text>
+        {% endfor %}
+        {% for b in chart.bars %}
+          <g class="bar{{ ' bar-luna' if b.month.luna }}" tabindex="0"
+             data-month="{{ b.month.label }}{{ ' · con LUNA' if b.month.luna else ' · a mano' }}"
+             data-a="{{ fmt('mm', b.month.surcharges) }}" data-b="{{ fmt('mm', b.month.overtime_cost) }}"
+             data-hours="{{ b.month.overtime_hours }}" data-total="{{ fmt('mm', b.month.variable) }}">
+            <rect class="hit" x="{{ b.cx - chart.slot / 2 }}" y="0" width="{{ chart.slot }}" height="{{ chart.height }}"/>
+            <path class="seg-1" d="{{ b.base }}"/>
+            {% if b.extra %}<path class="seg-2" d="{{ b.extra }}"/>{% endif %}
+            <text class="value-label" x="{{ b.cx }}" y="{{ b.label_y }}" text-anchor="middle">{{ fmt('mm', b.month.variable) }}</text>
+            <text class="axis-label{{ ' strong' if b.month.luna }}" x="{{ b.cx }}" y="{{ chart.height - 8 }}" text-anchor="middle">{{ b.month.short }}{{ ' · LUNA' if b.month.luna }}</text>
+          </g>
+        {% endfor %}
+      </svg>
+      <div class="chart-tip" id="chart-tip" hidden></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">{{ current.label }} frente a {{ previous.label|lower }}</h2>
+    {% for g in groups[1:] %}
+      <h3 class="group-title">{{ g.title }}</h3>
+      <dl class="compare-list">
+        {% for r in g.rows %}
+          <dt>{{ r.label }}</dt>
+          <dd><b>{{ r.now }}</b> <span class="muted small">antes {{ r.before }}</span>
+            {% if r.delta and r.delta.arrow and r.delta.arrow != '=' %}<span class="trend-dot {{ 'up-good' if r.delta.good else 'up-bad' }}" title="{{ 'Mejoró' if r.delta.good else 'Empeoró' }}">{{ r.delta.arrow }} {{ 'mejor' if r.delta.good else 'peor' }}</span>{% endif %}
+          </dd>
+        {% endfor %}
+      </dl>
+    {% endfor %}
+  </section>
+</div>
+
+<section class="card">
+  <div class="title-row"><h2 class="card-title">Mes a mes</h2><span class="muted small">Septiembre a noviembre: datos ficticios de ejemplo para la demo</span></div>
+  <div class="table-wrap">
+    <table class="table compact month-table">
+      <thead><tr><th>Indicador</th>{% for m in months %}<th class="right{{ ' luna-col' if m.luna }}">{{ m.label }}{% if m.luna %}<small>con LUNA</small>{% endif %}</th>{% endfor %}</tr></thead>
+      {% for g in groups %}
+        <tbody>
+          <tr class="group-row"><th colspan="{{ months|length + 1 }}">{{ g.title }}</th></tr>
+          {% for r in g.rows %}
+            <tr><td>{{ r.label }}</td>{% for v in r['values'] %}<td class="right num{{ ' luna-col' if loop.last }}">{{ v }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  (() => {
+    const chart = document.getElementById('cost-chart'), tip = document.getElementById('chart-tip');
+    if (!chart) return;
+    const show = (g) => {
+      const d = g.dataset;
+      tip.innerHTML = `<b>${d.month}</b><span><i class="sw sw-1"></i>Recargos <b>${d.a}</b></span><span><i class="sw sw-2"></i>Horas extra <b>${d.b}</b> <small>(${d.hours} h)</small></span><span class="tip-total">Total <b>${d.total}</b></span>`;
+      tip.hidden = false;
+      const box = chart.getBoundingClientRect(), bar = g.querySelector('.seg-1').getBoundingClientRect();
+      const x = Math.min(Math.max(bar.left - box.left + bar.width / 2 - tip.offsetWidth / 2, 0), box.width - tip.offsetWidth);
+      tip.style.left = x + 'px';
+      tip.style.top = Math.max(0, bar.top - box.top - tip.offsetHeight - 40) + 'px';
+      chart.querySelectorAll('.bar').forEach((b) => b.classList.toggle('dim', b !== g));
+    };
+    const hide = () => { tip.hidden = true; chart.querySelectorAll('.bar').forEach((b) => b.classList.remove('dim')); };
+    chart.querySelectorAll('.bar').forEach((g) => {
+      g.addEventListener('mouseenter', () => show(g));
+      g.addEventListener('focus', () => show(g));
+      g.addEventListener('mouseleave', hide);
+      g.addEventListener('blur', hide);
+    });
+  })();
+</script>
+{% endblock %}
