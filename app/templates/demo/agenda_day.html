@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}LUNA · Agenda del día{% endblock %}
+{% block content %}
+<p class="crumb-back"><a href="{{ url_for('demo.agendas', semana=day.isoformat()) }}">← Agendas de la semana</a></p>
+<div class="title-row">
+  <div>
+    <p class="eyebrow">{{ person.name }} · {{ person.contract_label }}</p>
+    <h1>{{ day|dia|capitalize }}</h1>
+  </div>
+  <div class="actions">
+    {% if not cancelled and not past and count %}
+      <a class="btn primary" href="{{ url_for('demo.agenda_cancel', p=person.id, d=day.isoformat()) }}">No puedo venir este día</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if shift_text %}<p class="lead">Turno del cuadro: <b>{{ shift_text }}</b>. Consulta: {% for b in person.blocks %}{{ b[0] }}–{{ b[1] }}{{ ' y ' if not loop.last }}{% endfor %}.</p>
+{% else %}<p class="lead">Consulta: {% for b in person.blocks %}{{ b[0] }}–{{ b[1] }}{{ ' y ' if not loop.last }}{% endfor %} · {{ person.site }}.</p>{% endif %}
+
+{% if cancelled %}
+  <section class="card">
+    <h2 class="card-title">No atiende este día · {{ cancelled.reason|lower }}</h2>
+    <p class="muted">Avisó el {{ cancelled.reported|dia }}, {{ (day - cancelled.reported).days }} días antes. Así quedaron sus pacientes:</p>
+    <div class="table-wrap">
+      <table class="table compact">
+        <thead><tr><th>Hora</th><th>Paciente</th><th>Prioridad</th><th>Nueva cita</th><th>Aviso</th></tr></thead>
+        <tbody>
+          {% for m in cancelled.moves %}
+            <tr>
+              <td class="num">{{ m.from_start }}</td>
+              <td>{{ m.appointment.patient }} <small class="muted block">{{ m.appointment.visit_type }}</small></td>
+              <td><span class="prio prio-{{ m.appointment.priority }}">{{ priority_label[m.appointment.priority] }}</span></td>
+              <td>{% if m.kind == 'llamar' %}<span class="badge warn">El equipo de citas lo llama</span>
+                  {% else %}<b>{{ m.day|dia }}, {{ m.start }}</b><small class="muted block">{{ book.person(m.professional_id).name }}{{ ' (mismo profesional)' if m.kind == 'reagenda' }}</small>{% endif %}</td>
+              <td class="small">{{ 'Llamada del equipo de citas' if m.appointment.priority == 'alta' or m.kind == 'llamar' else 'WhatsApp, o correo si no lo usa' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% else %}
+  <section class="card">
+    <h2 class="card-title">{{ count }} citas de {{ slots|length }} espacios</h2>
+    <ul class="slot-list">
+      {% for s in slots %}
+        <li class="{{ 'free' if not s.appointment }}">
+          <span class="slot-time num">{{ s.start }}</span>
+          {% if s.appointment %}
+            {% set a = s.appointment %}
+            <span><b>{{ a.patient }}</b> · {{ a.visit_type }}{% if a.status == 'reubicada' %} <span class="tag">Reubicada aquí</span>{% endif %}</span>
+            {% if a.priority != 'normal' %}<span class="prio prio-{{ a.priority }}" title="{{ a.reason }}">{{ priority_label[a.priority] }}</span>{% endif %}
+          {% else %}
+            <span class="muted">Libre</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    <p class="muted small">El motivo de la prioridad (al pasar el cursor) es para el profesional tratante. En la vista de coordinación solo aparece el nivel.</p>
+  </section>
+{% endif %}
+{% endblock %}

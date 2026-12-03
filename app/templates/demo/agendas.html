@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}LUNA · Agendas de consulta{% endblock %}
+{% block content %}
+<div class="title-row">
+  <div>
+    <p class="eyebrow">Turnos y consulta en un solo calendario</p>
+    <h1>Agendas de consulta</h1>
+  </div>
+  <div class="actions"><a class="btn" href="{{ url_for('demo.productivity') }}">Ver productividad</a></div>
+</div>
+<p class="lead">El turno de hospitalización y las citas de consulta de cada profesional, juntos. Si alguien no puede venir, LUNA le muestra qué pacientes se afectan antes de confirmar y propone dónde reubicarlos.</p>
+
+<div class="luna-says agenda-says">
+  <span class="moon" aria-hidden="true"></span>
+  <div>
+    <p class="eyebrow light">LUNA te cuenta</p>
+    {% if demo_done %}
+      <p class="luna-line">{{ book.person(demo_cancel[0]).name }} ya no atiende el <b>{{ demo_cancel[1]|dia }}</b>. Sus pacientes quedaron reubicados y recibieron el aviso por WhatsApp o correo.</p>
+      <div class="luna-actions"><a class="btn on-dark" href="{{ url_for('demo.agenda_day', p=demo_cancel[0], d=demo_cancel[1].isoformat()) }}">Ver cómo quedó</a></div>
+    {% else %}
+      <p class="luna-line">Quedan <b>{{ totals.appointments }} citas</b> este mes con {{ totals.people }} profesionales; <b>{{ totals.high }}</b> son de pacientes con prioridad alta. Pruebe qué pasa cuando {{ book.person(demo_cancel[0]).name }} avisa que no puede venir el {{ demo_cancel[1]|dia }} por un motivo personal.</p>
+      <div class="luna-actions"><a class="btn on-dark" href="{{ url_for('demo.agenda_cancel', p=demo_cancel[0], d=demo_cancel[1].isoformat()) }}">Simular la cancelación</a></div>
+    {% endif %}
+  </div>
+</div>
+
+<section class="card agenda-card">
+  <div class="title-row">
+    <h2 class="card-title">Semana del {{ week[0]|dia }}</h2>
+    <div class="tabs" role="group" aria-label="Cambiar de semana">
+      {% if prev_week %}<a href="{{ url_for('demo.agendas', semana=prev_week.isoformat()) }}">← Anterior</a>{% endif %}
+      {% if next_week %}<a href="{{ url_for('demo.agendas', semana=next_week.isoformat()) }}">Siguiente →</a>{% endif %}
+    </div>
+  </div>
+  <div class="legend agenda-legend">
+    <span><i class="sw sw-turno"></i>Turno del cuadro</span>
+    <span><i class="sw sw-agenda"></i>Ocupación de la agenda</span>
+    <span><b class="prio-dot" aria-hidden="true"></b>Citas de prioridad alta</span>
+  </div>
+  {% if not has_roster %}<p class="muted small">Genere el cuadro del mes para ver aquí también el turno de hospitalización de cada profesional.</p>{% endif %}
+  <div class="table-wrap">
+    <table class="table agenda-week">
+      <thead>
+        <tr><th>Profesional</th>{% for d in week %}<th class="{{ 'today' if d == today }}">{{ weekday_names[d.weekday()] }} {{ d.day }}{% if d == today %}<small>Hoy</small>{% endif %}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <th class="who"><b>{{ r.person.name }}</b><small class="muted block">{{ r.role }} · {{ r.person.contract_label }}</small></th>
+            {% for c in r.cells %}
+              <td>
+                <a class="agenda-cell{{ ' is-cancelled' if c.cancelled }}{{ ' is-past' if c.day < today }}" href="{{ url_for('demo.agenda_day', p=r.person.id, d=c.day.isoformat()) }}"
+                   aria-label="{{ r.person.name }}, {{ c.day|dia }}: {{ 'no atiende' if c.cancelled else c.count ~ ' de ' ~ c.slots ~ ' citas' }}">
+                  {% if c.shift_text %}<span class="turno" title="{{ c.shift_text }}">{{ c.shift_text.split(' · ')[0] }}</span>{% endif %}
+                  {% if c.cancelled %}
+                    <span class="cell-main">No atiende</span><span class="cell-sub">Citas reubicadas</span>
+                  {% else %}
+                    <span class="cell-main">{{ c.count }}<small>/{{ c.slots }} citas</small></span>
+                    <span class="occ" aria-hidden="true"><i style="width: {{ (c.occupancy * 100)|round|int }}%"></i></span>
+                    {% if c.high %}<span class="cell-sub"><b class="prio-dot" aria-hidden="true"></b>{{ c.high }} prioridad alta</span>{% endif %}
+                  {% endif %}
+                </a>
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small">Pacientes con seudónimo. En producción las citas vienen del sistema de agendamiento del hospital; LUNA solo las lee y propone cambios que alguien aprueba.</p>
+</section>
+{% endblock %}

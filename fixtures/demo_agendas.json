@@ -1,0 +1,469 @@
+{
+  "_nota": "Datos 100% ficticios para la demo. Profesionales, pacientes (seudónimos) y cifras son inventados.",
+  "slot_minutes": {
+    "psiquiatra": 30,
+    "psicologo": 60
+  },
+  "professionals": [
+    {
+      "id": "EMP-021",
+      "role": "psiquiatra",
+      "site": "Hospitalización y consulta",
+      "blocks": [
+        [
+          "14:00",
+          "18:00"
+        ]
+      ],
+      "contract": "planta"
+    },
+    {
+      "id": "EMP-022",
+      "role": "psiquiatra",
+      "site": "Hospitalización y consulta",
+      "blocks": [
+        [
+          "14:00",
+          "18:00"
+        ]
+      ],
+      "contract": "planta"
+    },
+    {
+      "id": "EXT-031",
+      "name": "Dra. Gloria M.",
+      "role": "psiquiatra",
+      "site": "Consulta externa",
+      "blocks": [
+        [
+          "08:00",
+          "12:00"
+        ],
+        [
+          "14:00",
+          "17:00"
+        ]
+      ],
+      "contract": "ops"
+    },
+    {
+      "id": "EXT-032",
+      "name": "Dr. Hernán S.",
+      "role": "psiquiatra",
+      "site": "Consulta externa",
+      "blocks": [
+        [
+          "08:00",
+          "12:00"
+        ],
+        [
+          "14:00",
+          "17:00"
+        ]
+      ],
+      "contract": "ops"
+    },
+    {
+      "id": "EXT-033",
+      "name": "Dra. Inés V.",
+      "role": "psiquiatra",
+      "site": "Consulta externa",
+      "blocks": [
+        [
+          "08:00",
+          "12:00"
+        ],
+        [
+          "14:00",
+          "17:00"
+        ]
+      ],
+      "contract": "ops"
+    },
+    {
+      "id": "EMP-023",
+      "role": "psicologo",
+      "site": "Hospitalización y consulta",
+      "blocks": [
+        [
+          "14:00",
+          "18:00"
+        ]
+      ],
+      "contract": "planta"
+    },
+    {
+      "id": "EMP-024",
+      "role": "psicologo",
+      "site": "Hospitalización y consulta",
+      "blocks": [
+        [
+          "14:00",
+          "18:00"
+        ]
+      ],
+      "contract": "planta"
+    }
+  ],
+  "visit_types": {
+    "psiquiatra": [
+      [
+        "Control",
+        0.62
+      ],
+      [
+        "Primera vez",
+        0.18
+      ],
+      [
+        "Control post egreso",
+        0.1
+      ],
+      [
+        "Ajuste de medicamento",
+        0.1
+      ]
+    ],
+    "psicologo": [
+      [
+        "Psicoterapia",
+        0.8
+      ],
+      [
+        "Primera vez",
+        0.2
+      ]
+    ]
+  },
+  "priority_reasons": {
+    "alta": [
+      "Seguimiento de riesgo tras egreso de agudos",
+      "Control de clozapina con laboratorio",
+      "Seguimiento de riesgo en consulta anterior"
+    ],
+    "media": [
+      "Primera vez con más de 30 días de espera",
+      "Ajuste de dosis en curso",
+      "Control post egreso dentro de 7 días"
+    ]
+  },
+  "priority_window_days": {
+    "alta": 3,
+    "media": 7,
+    "normal": 15
+  },
+  "history": {
+    "_campos": "scheduled: citas agendadas; patient_absent: el paciente no asistió o canceló; excused: canceladas por novedad aprobada (vacaciones, incapacidad, permiso); own_late: canceladas por el profesional con menos de 48 h de aviso; own_early: canceladas por el profesional con 48 h o más; priority_due: pacientes de prioridad alta o media que debían verse en el mes; priority_on_time: de esos, vistos dentro del plazo; records_on_time: atenciones con historia clínica cerrada en 24 h; available_hours: horas de agenda abiertas.",
+    "months": [
+      {
+        "key": "2026-09",
+        "label": "Septiembre",
+        "short": "Sep"
+      },
+      {
+        "key": "2026-10",
+        "label": "Octubre",
+        "short": "Oct"
+      },
+      {
+        "key": "2026-11",
+        "label": "Noviembre",
+        "short": "Nov"
+      }
+    ],
+    "data": {
+      "EMP-021": [
+        {
+          "scheduled": 142,
+          "patient_absent": 11,
+          "excused": 0,
+          "own_late": 2,
+          "own_early": 0,
+          "priority_due": 18,
+          "priority_on_time": 17,
+          "records_on_time": 124,
+          "available_hours": 80
+        },
+        {
+          "scheduled": 150,
+          "patient_absent": 12,
+          "excused": 0,
+          "own_late": 0,
+          "own_early": 4,
+          "priority_due": 21,
+          "priority_on_time": 20,
+          "records_on_time": 130,
+          "available_hours": 84
+        },
+        {
+          "scheduled": 147,
+          "patient_absent": 10,
+          "excused": 0,
+          "own_late": 0,
+          "own_early": 2,
+          "priority_due": 19,
+          "priority_on_time": 19,
+          "records_on_time": 133,
+          "available_hours": 80
+        }
+      ],
+      "EMP-022": [
+        {
+          "scheduled": 138,
+          "patient_absent": 14,
+          "excused": 16,
+          "own_late": 0,
+          "own_early": 0,
+          "priority_due": 17,
+          "priority_on_time": 15,
+          "records_on_time": 101,
+          "available_hours": 80
+        },
+        {
+          "scheduled": 151,
+          "patient_absent": 13,
+          "excused": 0,
+          "own_late": 1,
+          "own_early": 0,
+          "priority_due": 20,
+          "priority_on_time": 19,
+          "records_on_time": 126,
+          "available_hours": 84
+        },
+        {
+          "scheduled": 149,
+          "patient_absent": 15,
+          "excused": 0,
+          "own_late": 0,
+          "own_early": 0,
+          "priority_due": 22,
+          "priority_on_time": 21,
+          "records_on_time": 125,
+          "available_hours": 80
+        }
+      ],
+      "EXT-031": [
+        {
+          "scheduled": 262,
+          "patient_absent": 21,
+          "excused": 0,
+          "own_late": 3,
+          "own_early": 6,
+          "priority_due": 31,
+          "priority_on_time": 28,
+          "records_on_time": 211,
+          "available_hours": 140
+        },
+        {
+          "scheduled": 255,
+          "patient_absent": 24,
+          "excused": 0,
+          "own_late": 9,
+          "own_early": 4,
+          "priority_due": 29,
+          "priority_on_time": 24,
+          "records_on_time": 196,
+          "available_hours": 147
+        },
+        {
+          "scheduled": 248,
+          "patient_absent": 22,
+          "excused": 0,
+          "own_late": 16,
+          "own_early": 2,
+          "priority_due": 33,
+          "priority_on_time": 25,
+          "records_on_time": 184,
+          "available_hours": 140
+        }
+      ],
+      "EXT-032": [
+        {
+          "scheduled": 214,
+          "patient_absent": 31,
+          "excused": 0,
+          "own_late": 0,
+          "own_early": 2,
+          "priority_due": 22,
+          "priority_on_time": 21,
+          "records_on_time": 176,
+          "available_hours": 140
+        },
+        {
+          "scheduled": 221,
+          "patient_absent": 34,
+          "excused": 0,
+          "own_late": 1,
+          "own_early": 0,
+          "priority_due": 25,
+          "priority_on_time": 24,
+          "records_on_time": 181,
+          "available_hours": 147
+        },
+        {
+          "scheduled": 209,
+          "patient_absent": 36,
+          "excused": 0,
+          "own_late": 0,
+          "own_early": 0,
+          "priority_due": 24,
+          "priority_on_time": 24,
+          "records_on_time": 170,
+          "available_hours": 140
+        }
+      ],
+      "EXT-033": [
+        {
+          "scheduled": 271,
+          "patient_absent": 19,
+          "excused": 0,
+          "own_late": 0,
+          "own_early": 0,
+          "priority_due": 30,
+          "priority_on_time": 26,
+          "records_on_time": 160,
+          "available_hours": 140
+        },
+        {
+          "scheduled": 276,
+          "patient_absent": 18,
+          "excused": 0,
+          "own_late": 2,
+          "own_early": 0,
+          "priority_due": 32,
+          "priority_on_time": 27,
+          "records_on_time": 171,
+          "available_hours": 147
+        },
+        {
+          "scheduled": 274,
+          "patient_absent": 20,
+          "excused": 0,
+          "own_late": 0,
+          "own_early": 3,
+          "priority_due": 34,
+          "priority_on_time": 28,
+          "records_on_time": 168,
+          "available_hours": 140
+        }
+      ],
+      "EMP-023": [
+        {
+          "scheduled": 74,
+          "patient_absent": 8,
+          "excused": 0,
+          "own_late": 0,
+          "own_early": 0,
+          "priority_due": 9,
+          "priority_on_time": 9,
+          "records_on_time": 64,
+          "available_hours": 80
+        },
+        {
+          "scheduled": 78,
+          "patient_absent": 9,
+          "excused": 0,
+          "own_late": 1,
+          "own_early": 0,
+          "priority_due": 10,
+          "priority_on_time": 9,
+          "records_on_time": 66,
+          "available_hours": 84
+        },
+        {
+          "scheduled": 76,
+          "patient_absent": 7,
+          "excused": 0,
+          "own_late": 0,
+          "own_early": 0,
+          "priority_due": 11,
+          "priority_on_time": 11,
+          "records_on_time": 67,
+          "available_hours": 80
+        }
+      ],
+      "EMP-024": [
+        {
+          "scheduled": 70,
+          "patient_absent": 10,
+          "excused": 0,
+          "own_late": 0,
+          "own_early": 2,
+          "priority_due": 8,
+          "priority_on_time": 7,
+          "records_on_time": 55,
+          "available_hours": 80
+        },
+        {
+          "scheduled": 72,
+          "patient_absent": 11,
+          "excused": 14,
+          "own_late": 0,
+          "own_early": 0,
+          "priority_due": 9,
+          "priority_on_time": 8,
+          "records_on_time": 45,
+          "available_hours": 84
+        },
+        {
+          "scheduled": 75,
+          "patient_absent": 9,
+          "excused": 0,
+          "own_late": 0,
+          "own_early": 0,
+          "priority_due": 10,
+          "priority_on_time": 10,
+          "records_on_time": 64,
+          "available_hours": 80
+        }
+      ]
+    }
+  },
+  "index": {
+    "weights": {
+      "agenda": 0.4,
+      "priority": 0.3,
+      "notice": 0.15,
+      "records": 0.15
+    },
+    "bands": [
+      [
+        85,
+        "En meta"
+      ],
+      [
+        70,
+        "Para conversar"
+      ],
+      [
+        0,
+        "Plan de apoyo"
+      ]
+    ]
+  },
+  "contracts": {
+    "planta": {
+      "label": "Planta",
+      "use": "Evaluación y seguimiento. El salario es fijo; el indicador sirve para la evaluación de desempeño y, si la entidad lo define, para incentivos."
+    },
+    "ops": {
+      "label": "Prestación de servicios",
+      "use": "El pago del mes se liquida por actividades cumplidas según el contrato, verificado por el supervisor."
+    }
+  },
+  "ops_terms": {
+    "_nota": "Valores ficticios. Cada contrato define sus actividades, su valor y sus obligaciones.",
+    "EXT-031": {
+      "fee_per_visit": 62000,
+      "monthly_activities": 230
+    },
+    "EXT-032": {
+      "fee_per_visit": 62000,
+      "monthly_activities": 200
+    },
+    "EXT-033": {
+      "fee_per_visit": 62000,
+      "monthly_activities": 240
+    }
+  }
+}
