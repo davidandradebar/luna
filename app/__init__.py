@@ -9,6 +9,7 @@ def create_app(config: type[Config] = Config) -> Flask:
     app = Flask(__name__)
     app.config.from_object(config)
 
+    from app.routes import agendas  # noqa: F401  (registra sus rutas en el blueprint de la demo)
     from app.routes.demo import bp as demo_bp
     from app.routes.health import bp as health_bp
 

@@ -24,7 +24,7 @@ pip install -r requirements.txt
 flask --app wsgi run    # http://localhost:5000
 ```
 
-Guion de presentación en [docs/guion_demo.md](docs/guion_demo.md).
+Guion de presentación en [docs/guion_demo.md](docs/guion_demo.md). Módulo de agendas y productividad: [docs/modulo_productividad.md](docs/modulo_productividad.md).
 
 ## Requisitos
 

@@ -33,6 +33,7 @@ class DemoState:
     today_override: date | None = None
     handled: set[str] = field(default_factory=set)
     last_error: str | None = None
+    agenda_cancellations: list = field(default_factory=list)  # app.demo.agendas.Cancellation
 
     def generate(self, time_limit_s: float) -> bool:
         """Genera las versiones. Si no hay cuadro posible conserva las anteriores y explica por qué."""

@@ -3,6 +3,7 @@
   ('demo.roster', 'Cuadro del mes', 'M4 4h16v16H4z M4 10h16 M10 4v16'),
   ('demo.compare', 'Versiones y costos', 'M4 7h14l-3-3 M20 17H6l3 3'),
   ('demo.team', 'Equipo', 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M3 20c0-3 3-5 6-5s6 2 6 5 M16 5a3 3 0 0 1 0 6 M21 20c0-2-1.4-3.6-3.4-4.4'),
+  ('demo.agendas', 'Agendas de consulta', 'M4 5h16v15H4z M4 9h16 M8 3v4 M16 3v4 M8 13h3 M8 16h6'),
   ('demo.absences', 'Novedades', 'M12 5v14 M5 12h14'),
   ('demo.whatsapp', 'Mensajes', 'M4 5h16v11H9l-5 4z'),
   ('demo.clinic', 'Reglas', 'M4 7h9 M17 7h3 M15 5v4 M4 17h3 M11 17h9 M9 15v4'),
@@ -11,8 +12,9 @@
 {% set nav_management = [
   ('demo.management', 'Tablero de gerencia', 'M4 20V10 M10 20V4 M16 20v-7 M22 20H2'),
   ('demo.payroll_view', 'Nómina', 'M3 6h18v12H3z M3 10h18 M7 15h4'),
+  ('demo.productivity', 'Productividad', 'M4 18l5-6 4 3 7-9 M15 6h5v5'),
 ] %}
-{% set management = request.endpoint in ('demo.management', 'demo.payroll_view') %}
+{% set management = request.endpoint in ('demo.management', 'demo.payroll_view', 'demo.productivity') %}
 <!doctype html>
 <html lang="es">
 <head>
@@ -37,7 +39,7 @@
     <nav class="nav">
       {% for endpoint, label, icon in (nav_management if management else nav) %}
         {% if endpoint == 'demo.roster' %}{% set href = url_for('demo.roster', index=state.selected if state.selected is not none else 0) if state.proposals else url_for('demo.home') %}{% else %}{% set href = url_for(endpoint) %}{% endif %}
-        <a href="{{ href }}" class="{{ 'active' if request.endpoint == endpoint or (endpoint == 'demo.home' and request.endpoint == 'demo.published') }}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icon }}"/></svg>{{ label }}</a>
+        <a href="{{ href }}" class="{{ 'active' if request.endpoint == endpoint or (endpoint == 'demo.home' and request.endpoint == 'demo.published') or (endpoint == 'demo.agendas' and request.endpoint in ('demo.agenda_day', 'demo.agenda_cancel')) }}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icon }}"/></svg>{{ label }}</a>
       {% endfor %}
     </nav>
     <div class="sidebar-foot">

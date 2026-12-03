@@ -394,3 +394,54 @@ dialog .close { position: absolute; right: 1rem; top: 1rem; background: none; bo
 }
 @media (max-width: 520px) { .kpis-row { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Agendas de consulta y productividad */
+.agenda-says { grid-template-columns: auto minmax(0, 1fr); margin-bottom: 1.2rem; }
+.agenda-card { margin-bottom: 1rem; }
+.agenda-legend { margin: .2rem 0 .8rem; }
+.sw-turno { background: var(--m); border: 1px solid var(--arc-m); } .sw-agenda { background: var(--primary); }
+.prio-dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: var(--warn); margin-right: .3rem; vertical-align: middle; }
+.agenda-week { min-width: 760px; }
+.agenda-week th small { display: block; font-weight: 700; color: var(--primary); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; }
+.agenda-week th.today { color: var(--primary); }
+.agenda-week td { padding: .35rem; vertical-align: top; }
+.agenda-week .who { min-width: 170px; text-align: left; }
+.agenda-cell { display: flex; flex-direction: column; gap: .25rem; padding: .55rem .6rem; border: 1.5px solid var(--line); border-radius: 14px; text-decoration: none; color: var(--text); background: var(--surface); min-height: 86px; }
+.agenda-cell:hover, .agenda-cell:focus-visible { border-color: var(--primary); outline: none; }
+.agenda-cell.is-past { opacity: .6; }
+.agenda-cell.is-cancelled { background: var(--x); border-color: transparent; }
+.agenda-cell.is-cancelled .cell-main { color: var(--warn); }
+.turno { align-self: flex-start; font-size: .72rem; font-weight: 700; padding: .1rem .45rem; border-radius: 6px; background: var(--m); color: var(--m-ink); }
+.cell-main { font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.cell-main small { font-weight: 500; color: var(--muted); font-size: .78rem; margin-left: .15rem; }
+.cell-sub { font-size: .76rem; color: var(--muted); }
+.occ { height: 6px; border-radius: 99px; background: var(--tint); overflow: hidden; } .occ i { display: block; height: 100%; background: var(--primary); }
+.crumb-back { margin: 0 0 .4rem; font-size: .9rem; } .crumb-back a { color: var(--link); }
+.slot-list { list-style: none; padding: 0; margin: .4rem 0 1rem; display: grid; gap: .35rem; }
+.slot-list li { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; padding: .5rem .8rem; border-radius: 12px; background: var(--tint-soft); }
+.slot-list li.free { background: transparent; border: 1.5px dashed var(--line); }
+.slot-time { font-weight: 700; min-width: 3.2rem; }
+.prio { display: inline-block; font-size: .75rem; font-weight: 700; padding: .15rem .55rem; border-radius: 999px; white-space: nowrap; }
+.prio-alta { background: var(--warn-bg); color: var(--warn); } .prio-media { background: var(--draft-bg); color: var(--draft); } .prio-normal { background: var(--line); color: var(--muted); }
+.cancel-layout { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-top: 1.2rem; }
+.cancel-layout .section-title { margin-top: 0; }
+.cancel-layout .msg b { font-weight: 800; }
+.kpi-value.kpi-text { font-size: clamp(1.3rem, 2vw, 1.7rem); }
+.prod-table .score { display: inline-block; min-width: 2.6rem; text-align: center; font-weight: 800; padding: .2rem .5rem; border-radius: 10px; }
+.band-en-meta { background: var(--good-bg); color: var(--good); }
+.band-para-conversar { background: var(--draft-bg); color: var(--draft); }
+.band-plan-de-apoyo { background: var(--warn-bg); color: var(--warn); }
+.prod-table td.low { color: var(--warn); font-weight: 700; }
+.prod-table tr.sel td { background: var(--tint-soft); }
+.prod-table .who a { color: var(--text); }
+.components { list-style: none; padding: 0; margin: .8rem 0; display: grid; gap: .9rem; }
+.components li { display: grid; gap: .3rem; }
+.comp-head { display: flex; justify-content: space-between; gap: .6rem; }
+.components .meter { display: block; flex: none; } .meter i { display: block; height: 100%; background: var(--primary); border-radius: 99px; }
+@media (max-width: 860px) {
+  .cancel-layout { grid-template-columns: minmax(0, 1fr); }
+}
+.pay-list { list-style: none; padding: 0; margin: .6rem 0; display: grid; gap: .2rem; }
+.pay-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.pay-list .pay-total b { color: var(--primary); font-size: 1.2rem; }
+.cancel-layout .table, .prod-table { min-width: 620px; }

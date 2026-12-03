@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}LUNA · Antes de cancelar{% endblock %}
+{% block content %}
+<p class="crumb-back"><a href="{{ url_for('demo.agenda_day', p=person.id, d=day.isoformat()) }}">← Agenda del día</a></p>
+<div class="title-row">
+  <div>
+    <p class="eyebrow">Antes de confirmar</p>
+    <h1>Si {{ person.name }} no viene el {{ day|dia }}</h1>
+  </div>
+</div>
+<p class="lead">Motivo personal, avisado con {{ data.notice_days }} días de anticipación. LUNA muestra el impacto al profesional en el momento en que avisa, y le deja a coordinación un plan listo para aprobar.</p>
+
+<div class="kpis-row">
+  <div class="kpi{{ ' alert' if data.total }}"><span class="kpi-label">Citas que se caen</span><span class="kpi-value">{{ data.total }}</span><span class="kpi-note">Pacientes que hay que reubicar</span></div>
+  <div class="kpi{{ ' alert' if data.high }}"><span class="kpi-label">Prioridad alta</span><span class="kpi-value">{{ data.high }}</span><span class="kpi-note">No deben esperar más de 3 días</span></div>
+  <div class="kpi ok"><span class="kpi-label">Reubicadas por LUNA</span><span class="kpi-value">{{ data.covered + data.rescheduled }}</span><span class="kpi-note">{{ data.rescheduled }} con el mismo profesional, {{ data.covered }} con un colega</span></div>
+  <div class="kpi{{ ' alert' if data.shift and not replacement_names }}"><span class="kpi-label">Turno del cuadro</span><span class="kpi-value kpi-text">{{ 'Sí' if data.shift else 'No' }}</span><span class="kpi-note">{{ shift_text or 'No tiene turno de hospitalización ese día' }}</span></div>
+</div>
+
+<div class="cancel-layout">
+  <section>
+    <h2 class="section-title">Lo que ve {{ person.name }}</h2>
+    <div class="phone small-phone">
+      <div class="phone-head">LUNA · WhatsApp</div>
+      <div class="chat">
+        <div class="msg me">No puedo atender el {{ day.day }}, es un tema personal</div>
+        <div class="msg bot">Entendido. Antes de confirmar, esto es lo que pasa si no viene el {{ day|dia }}:
+
+• Se caen <b>{{ data.total }} citas</b>.
+{% if data.sensitive %}• {{ data.sensitive|length }} son de pacientes que no conviene mover mucho:
+{% for m in data.sensitive %}   – {{ m.appointment.patient }}, {{ m.from_start }}: {{ m.appointment.reason|lower }}
+{% endfor %}{% endif %}{% if data.shift %}• También tiene turno: {{ shift_text }}.{% if replacement_names %} Lo puede cubrir {{ replacement_names[0] }}.{% else %} Nadie del cuadro puede cubrirlo; coordinación busca apoyo.{% endif %}
+{% endif %}
+Propongo reubicar {{ data.covered + data.rescheduled }} citas{% if data.to_call %} y que el equipo de citas llame a {{ data.to_call }} pacientes{% endif %}. ¿Confirmo?</div>
+      </div>
+      <div class="wa-input"><span class="muted small">El mismo aviso llega por correo a quien no usa WhatsApp.</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Plan para coordinación</h2>
+    <p class="muted small">Prioridad alta: lo antes posible, aunque sea con un colega. El resto: el mismo profesional otro día, para no cortar la continuidad del tratamiento.</p>
+    <div class="table-wrap">
+      <table class="table compact">
+        <thead><tr><th>Hora</th><th>Paciente</th><th>Prioridad</th><th>Propuesta</th></tr></thead>
+        <tbody>
+          {% for m in data.moves %}
+            <tr>
+              <td class="num">{{ m.from_start }}</td>
+              <td>{{ m.appointment.patient }}<small class="muted block">{{ m.appointment.visit_type }}</small></td>
+              <td><span class="prio prio-{{ m.appointment.priority }}">{{ priority_label[m.appointment.priority] }}</span></td>
+              <td>{% if m.kind == 'llamar' %}<span class="badge warn">{{ m.note }}</span>
+                  {% else %}<b>{{ names[m.professional_id] }}</b> · {{ m.day|dia }}, {{ m.start }}<small class="muted block">{{ m.note }}</small>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if data.shift %}
+      <p class="small"><b>Turno de hospitalización:</b> {{ shift_text }}.
+        {% if replacement_names %}Reemplazos válidos en el cuadro: {{ replacement_names|join(', ') }}.{% else %}Nadie del cuadro puede cubrirlo sin romper una regla; queda en «Para revisar» del cuadro.{% endif %}</p>
+    {% endif %}
+    {% if not static_export %}
+      <form method="post" class="next">
+        <input type="hidden" name="p" value="{{ person.id }}"><input type="hidden" name="d" value="{{ day.isoformat() }}">
+        <button class="btn primary">Confirmar y aplicar el plan</button>
+        <a class="btn" href="{{ url_for('demo.agenda_day', p=person.id, d=day.isoformat()) }}">Mejor sí voy</a>
+      </form>
+    {% endif %}
+    <p class="muted small">Los pacientes reciben la nueva hora por WhatsApp o correo; los de prioridad alta, además, una llamada del equipo de citas. Al aplicar, el motivo queda como «personal», sin más detalle.</p>
+  </section>
+</div>
+{% endblock %}

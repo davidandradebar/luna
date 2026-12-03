@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}LUNA · Productividad{% endblock %}
+{% block content %}
+<div class="title-row">
+  <div>
+    <p class="eyebrow">Perfil de gerencia</p>
+    <h1>Productividad de {{ month.label|lower }}</h1>
+  </div>
+  <div class="tabs" role="group" aria-label="Mes">
+    {% for m in months %}<a href="{{ url_for('demo.productivity', m=m.key) }}" class="{{ 'active' if m.key == month.key }}">{{ m.label }}</a>{% endfor %}
+  </div>
+</div>
+<p class="lead">Un indicador mensual por profesional que premia cumplir la agenda y cuidar a los pacientes prioritarios, no hacer más consultas por hora. Sirve para la evaluación del personal de planta y para liquidar a quienes están por prestación de servicios.</p>
+
+<div class="kpis-row">
+  <div class="kpi"><span class="kpi-label">Cumplimiento de agenda</span><span class="kpi-value">{{ (team.attended / team.depended)|pct }}</span><span class="kpi-note">{{ team.attended }} atenciones de {{ team.depended }} que dependían del equipo</span></div>
+  <div class="kpi"><span class="kpi-label">Prioritarios a tiempo</span><span class="kpi-value">{{ (team.priority_on_time / team.priority_due)|pct }}</span><span class="kpi-note">{{ team.priority_on_time }} de {{ team.priority_due }} pacientes</span></div>
+  <div class="kpi{{ ' alert' if team.own_late }}"><span class="kpi-label">Citas canceladas sin aviso</span><span class="kpi-value">{{ team.own_late }}</span><span class="kpi-note">Por el profesional, con menos de 48 h; {{ team.own }} cancelaciones propias en total</span></div>
+  <div class="kpi"><span class="kpi-label">Ocupación de agendas</span><span class="kpi-value">{{ (team.booked / team.available)|pct }}</span><span class="kpi-note">{{ team.effective|round|int }} horas efectivas de consulta</span></div>
+</div>
+
+<section class="card">
+  <div class="title-row"><h2 class="card-title">Por profesional</h2><span class="muted small">De menor a mayor indicador · clic para ver el detalle</span></div>
+  <div class="table-wrap">
+    <table class="table compact prod-table">
+      <thead>
+        <tr>
+          <th>Profesional</th><th>Vinculación</th>
+          <th class="right">Indicador</th>
+          <th class="right">Cumplimiento</th><th class="right">Prioritarios</th><th class="right">Aviso oportuno</th><th class="right">Historia a tiempo</th>
+          <th class="right">Atenciones</th><th class="right">Ocupación</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in rows %}
+          {% set before = previous.get(s.professional.id) %}
+          <tr class="{{ 'sel' if s.professional.id == detail.professional.id }}">
+            <td class="who"><a href="{{ url_for('demo.productivity', m=month.key, p=s.professional.id) }}#detalle"><b>{{ s.professional.name }}</b></a><small class="muted block">{{ role_short[s.professional.role] }}</small></td>
+            <td><span class="tag">{{ s.professional.contract_label }}</span></td>
+            <td class="right"><span class="score band-{{ s.band|lower|replace(' ', '-') }}">{{ s.index }}</span>
+              {% if before %}{% set d = s.index - before.index %}{% if d %}<small class="trend {{ 'up-good' if d > 0 else 'up-bad' }} block">{{ '↑' if d > 0 else '↓' }} {{ d|abs }}</small>{% endif %}{% endif %}</td>
+            {% for c in s.components %}<td class="right num{{ ' low' if c.value < 0.8 }}">{{ c.value|pct }}</td>{% endfor %}
+            <td class="right num">{{ s.attended }}</td>
+            <td class="right num muted">{{ s.occupancy|pct }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small">Atenciones y ocupación se muestran como contexto y no suman al indicador: la ocupación depende de cómo el hospital asigna la demanda, y el volumen premia consultas cortas.</p>
+</section>
+
+<div class="mgmt-grid" id="detalle">
+  <section class="card">
+    <h2 class="card-title">{{ detail.professional.name }} · {{ detail.index }} puntos</h2>
+    <p class="muted">{{ detail.band }} · {{ role_short[detail.professional.role] }} · {{ detail.professional.contract_label }}</p>
+    <ul class="components">
+      {% for c in detail.components %}
+        <li>
+          <div class="comp-head"><span>{{ c.label }} <small class="muted">· pesa {{ (c.weight * 100)|round|int }}%</small></span><b>{{ c.value|pct }}</b></div>
+          <span class="meter"><i style="width: {{ (c.value * 100)|round|int }}%"></i></span>
+          <small class="muted">{{ c.detail }}</small>
+        </li>
+      {% endfor %}
+    </ul>
+    <p class="small">Últimos meses: {% for m, v in detail_trend %}<b>{{ m.short }} {{ v }}</b>{{ ' · ' if not loop.last }}{% endfor %}</p>
+    {% if detail.patient_absent or detail.excused %}<p class="muted small">No cuentan en su contra: {{ detail.patient_absent }} citas en que el paciente no llegó o canceló{% if detail.excused %} y {{ detail.excused }} cubiertas por una novedad aprobada{% endif %}.</p>{% endif %}
+  </section>
+
+  <section class="card">
+    {% set pay = detail.ops_payment %}
+    {% if pay %}
+      <h2 class="card-title">Liquidación del contrato</h2>
+      <p class="muted small">Prestación de servicios: se paga por actividades cumplidas, con el visto bueno del supervisor del contrato.</p>
+      <ul class="pay-list">
+        <li><span>Actividades pactadas en el mes</span><b>{{ pay.target }}</b></li>
+        <li><span>Actividades cumplidas <small class="muted block">{{ pay.progress|pct }} de lo pactado</small></span><b>{{ pay.done }}</b></li>
+        <li><span>Valor por actividad</span><b>{{ pay.fee|cop }}</b></li>
+        <li class="pay-total"><span>Valor a pagar <small class="muted block">Si cumpliera todo: {{ pay.full|cop }}</small></span><b>{{ pay.amount|cop }}</b></li>
+      </ul>
+      <p class="muted small">El indicador acompaña el informe de supervisión, pero el pago sale de las actividades del contrato. Valores ficticios.</p>
+    {% else %}
+      <h2 class="card-title">Uso en la evaluación</h2>
+      <p>Personal de planta: el salario no cambia con el indicador. Se usa en el seguimiento mensual con el jefe inmediato y como insumo de la evaluación de desempeño y de incentivos, si la entidad los define.</p>
+    {% endif %}
+    <h3 class="group-title">Reglas del indicador</h3>
+    <ul class="checks soft">
+      <li>No mide consultas por hora ni duración de la consulta.</li>
+      <li>No cuenta lo que no depende del profesional: inasistencias del paciente y novedades aprobadas.</li>
+      <li>No guarda el motivo de una cancelación personal, solo con cuánto aviso se hizo.</li>
+      <li>Cada profesional ve su propio detalle y puede pedir que se corrija un dato antes del cierre.</li>
+      <li>Es un insumo para una conversación, no una sanción automática.</li>
+    </ul>
+  </section>
+</div>
+{% endblock %}
